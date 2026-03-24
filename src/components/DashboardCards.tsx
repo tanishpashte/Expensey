@@ -25,7 +25,7 @@ const cards = [
 
 export default function DashboardCards({ className }: { className?: string }) {
   return (
-    <div className={`${className} grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 h-5 w-full`}>
+    <div className={`${className} grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full`}>
       {cards.map((card, i) => {
         const Icon = card.icon;
         return (
