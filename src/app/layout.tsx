@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Raleway, Manrope } from "next/font/google";
+import Sidebar from "@/components/layout/Sidebar";
 import "./globals.css";
 
 const raleway = Raleway({
@@ -26,7 +27,15 @@ export default function RootLayout({
       lang="en"
       className={`${manrope.variable} ${manrope.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <div className="flex min-h-screen">
+          <Sidebar /> 
+          
+          <main className="flex-1 overflow-y-auto">
+            {children}
+          </main>
+        </div>
+      </body>
     </html>
   );
 }
