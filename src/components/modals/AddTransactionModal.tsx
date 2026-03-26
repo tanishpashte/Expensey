@@ -22,7 +22,7 @@ export default function AddTransactionModal({ isOpen, onClose }: Props) {
     const formData = new FormData(e.currentTarget);
 
     const result = await createTransaction(formData);
-
+    console.log(formData);
     if (result.success) {
       onClose();
     } else {
@@ -133,7 +133,7 @@ export default function AddTransactionModal({ isOpen, onClose }: Props) {
               Description
             </label>
             <input
-              name="description1"
+              name="description"
               type="text"
               placeholder="What was this for?"
               className="w-full bg-black border border-zinc-800 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-zinc-600"

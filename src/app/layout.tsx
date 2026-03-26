@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Raleway, Manrope } from "next/font/google";
 import Sidebar from "@/components/layout/Sidebar";
 import "./globals.css";
+import { Toaster } from "react-hot-toast";
 
 const raleway = Raleway({
   subsets: ["latin"],
@@ -35,6 +36,7 @@ export default function RootLayout({
             {children}
           </main>
         </div>
+        <Toaster />
       </body>
     </html>
   );

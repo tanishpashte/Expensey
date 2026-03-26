@@ -3,7 +3,6 @@
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { TransactionType } from "@prisma/client";
-import { connect } from "http2";
 
 export async function createTransaction(formData: FormData) {
   try {
@@ -42,5 +41,23 @@ export async function createTransaction(formData: FormData) {
   } catch (error: any) {
     console.error("Action Error:", error.message);
     return { success: false, error: error.message };
+  }
+}
+
+export async function deleteTransaction(transactionId: string) {
+  try {
+    await prisma.transaction.delete({
+      where: {
+        id: transactionId,
+      },
+    });
+
+    revalidatePath("/transactions");
+    revalidatePath("/");
+    
+    return { success: true };
+  } catch (error: any) {
+    console.error("❌ Delete Error:", error.message);
+    return { success: false, error: "Failed to delete transaction" };
   }
 }
