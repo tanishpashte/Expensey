@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { X, ArrowUpCircle, ArrowDownCircle, Repeat } from "lucide-react";
+import { createTransaction } from "@/app/transactions/actions";
 
 interface Props {
   isOpen: boolean;
@@ -12,6 +13,24 @@ export default function AddTransactionModal({ isOpen, onClose }: Props) {
   const [type, setType] = useState<"EXPENSE" | "INCOME" | "TRANSFER">(
     "EXPENSE",
   );
+  const [loading, setLoading] = useState(false);
+
+  const handleFormSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setLoading(true);
+
+    const formData = new FormData(e.currentTarget);
+
+    const result = await createTransaction(formData);
+
+    if (result.success) {
+      onClose();
+    } else {
+      alert("Error: " + result.error);
+    }
+
+    setLoading(false);
+  };
 
   if (!isOpen) return null;
   const transactionTypes = [
@@ -44,8 +63,9 @@ export default function AddTransactionModal({ isOpen, onClose }: Props) {
           </button>
         </div>
 
-        <form className="p-6 space-y-5">
+        <form onSubmit={handleFormSubmit} className="p-6 space-y-5">
           {/* Type Selector */}
+          <input type="hidden" name="type" value={type} />
           <div className="flex p-1 bg-black rounded-xl border border-zinc-800">
             {transactionTypes.map((t) => (
               <button
@@ -74,6 +94,7 @@ export default function AddTransactionModal({ isOpen, onClose }: Props) {
                 ₹
               </span>
               <input
+                name="amount"
                 type="number"
                 placeholder="0.00"
                 className="w-full bg-black border border-zinc-800 rounded-xl pl-10 pr-4 py-3 text-xl font-bold focus:outline-none focus:border-blue-500 transition"
@@ -99,6 +120,7 @@ export default function AddTransactionModal({ isOpen, onClose }: Props) {
                 Date
               </label>
               <input
+                name="date"
                 type="date"
                 className="w-full bg-black border border-zinc-800 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-zinc-600 color-white"
               />
@@ -111,6 +133,7 @@ export default function AddTransactionModal({ isOpen, onClose }: Props) {
               Description
             </label>
             <input
+              name="description1"
               type="text"
               placeholder="What was this for?"
               className="w-full bg-black border border-zinc-800 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-zinc-600"
@@ -120,9 +143,10 @@ export default function AddTransactionModal({ isOpen, onClose }: Props) {
           {/* Submit Button */}
           <button
             type="submit"
+            disabled={loading}
             className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-xl transition shadow-lg shadow-blue-900/20 mt-4"
           >
-            Save Transaction
+            {loading ? "Saving..." : "Save Transaction"}
           </button>
         </form>
       </div>
