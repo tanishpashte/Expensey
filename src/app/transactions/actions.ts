@@ -1,4 +1,4 @@
-"use server"
+"use server";
 
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
@@ -9,7 +9,7 @@ export async function createTransaction(formData: FormData) {
     const amountRaw = formData.get("amount") as string;
     const typeRaw = formData.get("type") as string;
     const category = formData.get("category") as string;
-    const note = formData.get("description") as string; 
+    const note = formData.get("description") as string;
     const dateRaw = formData.get("date") as string;
 
     if (!amountRaw || isNaN(parseFloat(amountRaw))) {
@@ -28,9 +28,9 @@ export async function createTransaction(formData: FormData) {
         date: dateRaw ? new Date(dateRaw) : new Date(),
         user: {
           connect: {
-            id: "user_123"
-          }
-        }
+            id: "user_123",
+          },
+        },
       },
     });
 
@@ -54,10 +54,36 @@ export async function deleteTransaction(transactionId: string) {
 
     revalidatePath("/transactions");
     revalidatePath("/");
-    
+
     return { success: true };
   } catch (error: any) {
     console.error("❌ Delete Error:", error.message);
     return { success: false, error: "Failed to delete transaction" };
+  }
+}
+
+export async function updateTransaction(id: string, formData: FormData) {
+  try {
+    const amount = formData.get("amount") as string;
+    const note = formData.get("description") as string;
+    const category = formData.get("category") as string;
+    const type = formData.get("type") as string;
+    const dateRaw = formData.get("date") as string; 
+
+    await prisma.transaction.update({
+      where: { id },
+      data: {
+        amount: parseFloat(amount),
+        note: note,
+        category: category || "General",
+        type: type as any,
+        date: dateRaw ? new Date(dateRaw) : undefined, 
+      },
+    });
+
+    revalidatePath("/transactions");
+    return { success: true };
+  } catch (error: any) {
+    return { success: false, error: error.message };
   }
 }

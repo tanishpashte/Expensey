@@ -2,19 +2,21 @@
 
 import { useState } from "react";
 import { X, ArrowUpCircle, ArrowDownCircle, Repeat } from "lucide-react";
-import { createTransaction } from "@/app/transactions/actions";
+import { createTransaction, updateTransaction } from "@/app/transactions/actions";
 import toast from "react-hot-toast";
 
 interface Props {
   isOpen: boolean;
   onClose: () => void;
+  editData?: any;
 }
 
-export default function AddTransactionModal({ isOpen, onClose }: Props) {
+export default function AddTransactionModal({ isOpen, onClose, editData }: Props) {
   const [type, setType] = useState<"EXPENSE" | "INCOME" | "TRANSFER">(
     "EXPENSE",
   );
   const [loading, setLoading] = useState(false);
+  const isEdit = !!editData;
 
   const handleFormSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -22,17 +24,22 @@ export default function AddTransactionModal({ isOpen, onClose }: Props) {
 
     const formData = new FormData(e.currentTarget);
 
-    const result = await createTransaction(formData);
+    const result = isEdit ? await updateTransaction(editData.id, formData): await createTransaction(formData);
     // console.log(formData);
     if (result.success) {
       onClose();
-      toast.success("Transaction added")
+      isEdit ? toast.success("Transaction edited") : toast.success("Transaction added");
     } else {
-      toast.error(result.error || "Failed to add transaction")
-
+      toast.error(result.error || "Failed to add transaction");
     }
 
     setLoading(false);
+  };
+
+  const formatDateForInput = (date: Date | string | undefined) => {
+    if (!date) return "";
+    const d = new Date(date);
+    return d.toISOString().split("T")[0];
   };
 
   if (!isOpen) return null;
@@ -57,7 +64,7 @@ export default function AddTransactionModal({ isOpen, onClose }: Props) {
       <div className="bg-zinc-900 border border-zinc-800 w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
         {/* Header */}
         <div className="flex justify-between items-center p-6 border-b border-zinc-800">
-          <h2 className="text-xl font-semibold">Add Transaction</h2>
+          <h2 className="text-xl font-semibold">{isEdit ? "Edit Transaction" : "Add Transaction"}</h2>
           <button
             onClick={onClose}
             className="text-zinc-400 hover:text-white transition"
@@ -68,7 +75,7 @@ export default function AddTransactionModal({ isOpen, onClose }: Props) {
 
         <form onSubmit={handleFormSubmit} className="p-6 space-y-5">
           {/* Type Selector */}
-          <input type="hidden" name="type" value={type} />
+          <input type="hidden" name="type" defaultValue={editData?.type} value={type} />
           <div className="flex p-1 bg-black rounded-xl border border-zinc-800">
             {transactionTypes.map((t) => (
               <button
@@ -99,6 +106,7 @@ export default function AddTransactionModal({ isOpen, onClose }: Props) {
               <input
                 name="amount"
                 type="number"
+                defaultValue={editData?.amount}
                 placeholder="0.00"
                 className="w-full bg-black border border-zinc-800 rounded-xl pl-10 pr-4 py-3 text-xl font-bold focus:outline-none focus:border-blue-500 transition"
               />
@@ -111,7 +119,7 @@ export default function AddTransactionModal({ isOpen, onClose }: Props) {
               <label className="text-xs font-medium text-zinc-500 uppercase tracking-wider">
                 Category
               </label>
-              <select className="w-full bg-black border border-zinc-800 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-zinc-600">
+              <select name="category" defaultValue={editData?.category || "Food"} className="w-full bg-black border border-zinc-800 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-zinc-600">
                 <option>Food</option>
                 <option>Rent</option>
                 <option>Transport</option>
@@ -125,6 +133,7 @@ export default function AddTransactionModal({ isOpen, onClose }: Props) {
               <input
                 name="date"
                 type="date"
+                defaultValue={editData?.date}
                 className="w-full bg-black border border-zinc-800 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-zinc-600 color-white"
               />
             </div>
@@ -137,6 +146,7 @@ export default function AddTransactionModal({ isOpen, onClose }: Props) {
             </label>
             <input
               name="description"
+              defaultValue={editData?.note}
               type="text"
               placeholder="What was this for?"
               className="w-full bg-black border border-zinc-800 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-zinc-600"

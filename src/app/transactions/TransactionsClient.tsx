@@ -1,7 +1,7 @@
 "use client";
 
 import AddTransactionModal from "@/components/modals/AddTransactionModal";
-import { Plus, Search, Filter, Trash2 } from "lucide-react";
+import { Plus, Search, Filter, Trash2, Pencil } from "lucide-react";
 import { useState } from "react";
 import { deleteTransaction } from "./actions";
 import toast from "react-hot-toast";
@@ -13,9 +13,19 @@ export default function TransactionsClient({
 }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
-
   const [open, setOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedTx, setSelectedTx] = useState<any>(null);
+
+  const handleEdit = (tx: any) => {
+    setSelectedTx(tx);
+    setIsModalOpen(true);
+  };
+
+  const handleClose = () => {
+    setSelectedTx(null);
+    setIsModalOpen(false);
+  };
 
   const filteredTransactions = initialData.filter(
     (tx) =>
@@ -103,6 +113,14 @@ export default function TransactionsClient({
                   </td>
                   <td className="p-4 text-right">
                     <button
+                      onClick={() => handleEdit(tx)}
+                      className="text-zinc-400 hover:text-blue-500 mr-4"
+                    >
+                      <Pencil size={16} />
+                    </button>
+                  </td>
+                  <td className="p-4 text-right">
+                    <button
                       onClick={() => {
                         setSelectedId(tx.id);
                         setOpen(true);
@@ -157,6 +175,7 @@ export default function TransactionsClient({
         <AddTransactionModal
           isOpen={isModalOpen}
           onClose={() => setIsModalOpen(false)}
+          editData={selectedTx}
         />
       </div>
     </div>
