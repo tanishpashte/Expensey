@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { X, ArrowUpCircle, ArrowDownCircle, Repeat } from "lucide-react";
 import { createTransaction } from "@/app/transactions/actions";
+import toast from "react-hot-toast";
 
 interface Props {
   isOpen: boolean;
@@ -22,11 +23,13 @@ export default function AddTransactionModal({ isOpen, onClose }: Props) {
     const formData = new FormData(e.currentTarget);
 
     const result = await createTransaction(formData);
-    console.log(formData);
+    // console.log(formData);
     if (result.success) {
       onClose();
+      toast.success("Transaction added")
     } else {
-      alert("Error: " + result.error);
+      toast.error(result.error || "Failed to add transaction")
+
     }
 
     setLoading(false);
