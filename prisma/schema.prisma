@@ -16,6 +16,7 @@ model User {
   updatedAt    DateTime      @updatedAt
 
   transactions Transaction[]
+  subscriptions Subscription[]
 }
 
 model Transaction {
@@ -36,4 +37,30 @@ model Transaction {
 enum TransactionType {
   INCOME
   EXPENSE
+}
+
+model Subscription {
+  id        String                @id @default(cuid())
+  name      String
+  amount    Float
+  category  String
+  frequency SubscriptionFrequency @default(MONTHLY)
+  status    SubscriptionStatus    @default(ACTIVE)
+  startDate DateTime              @default(now())
+  
+  userId    String
+  user      User                  @relation(fields: [userId], references: [id])
+
+  createdAt DateTime              @default(now())
+  updatedAt DateTime              @updatedAt
+}
+
+enum SubscriptionFrequency {
+  MONTHLY
+  YEARLY
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  CANCELLED
 }
