@@ -2,7 +2,8 @@
 
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
-import { TransactionType } from "@prisma/client";
+// import { TransactionType } from "@prisma/client";
+import { TransactionType } from "@/generated/prisma";
 
 export async function createTransaction(formData: FormData) {
   try {
