@@ -75,7 +75,7 @@ export default function AddTransactionModal({ isOpen, onClose, editData }: Props
 
         <form onSubmit={handleFormSubmit} className="p-6 space-y-5">
           {/* Type Selector */}
-          <input type="hidden" name="type" defaultValue={editData?.type} value={type} />
+          <input type="hidden" name="type" value={type} />
           <div className="flex p-1 bg-black rounded-xl border border-zinc-800">
             {transactionTypes.map((t) => (
               <button
