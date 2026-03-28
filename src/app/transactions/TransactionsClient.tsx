@@ -174,7 +174,7 @@ export default function TransactionsClient({
 
         <AddTransactionModal
           isOpen={isModalOpen}
-          onClose={() => setIsModalOpen(false)}
+          onClose={() => handleClose()}
           editData={selectedTx}
         />
       </div>
