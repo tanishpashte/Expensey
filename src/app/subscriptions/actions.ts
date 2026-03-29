@@ -52,3 +52,30 @@ export async function deleteSubscription(id: string) {
     return { success: false, error: "Failed to delete subscription" };
   }
 }
+
+export async function updateSubscription(id: string, formData: FormData) {
+  try {
+    const name = formData.get("name") as string;
+    const amount = formData.get("amount") as string;
+    const category = formData.get("category") as string;
+    const frequency = formData.get("frequency") as string;
+    const startDate = formData.get("startDate") as string;
+
+    await prisma.subscription.update({
+      where: { id },
+      data: {
+        name,
+        amount: parseFloat(amount),
+        category: category || "General",
+        frequency: frequency as any,
+        startDate: startDate ? new Date(startDate) : undefined,
+      },
+    });
+
+    revalidatePath("/subscriptions");
+    return { success: true };
+  } catch (error: any) {
+    console.error("Update Error:", error.message);
+    return { success: false, error: error.message };
+  }
+}

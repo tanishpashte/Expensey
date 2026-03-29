@@ -2,17 +2,19 @@
 
 import { useState } from "react";
 import { X, Calendar, Bell, ShieldCheck } from "lucide-react";
-import { createSubscription } from "@/app/subscriptions/actions";
+import { createSubscription, updateSubscription } from "@/app/subscriptions/actions";
 import toast from "react-hot-toast";
 
 interface Props {
   isOpen: boolean;
   onClose: () => void;
+  editData: any;
 }
 
-export default function AddSubscriptionModal({ isOpen, onClose }: Props) {
+export default function AddSubscriptionModal({ isOpen, onClose, editData }: Props) {
   const [period, setPeriod] = useState<"MONTHLY" | "YEARLY">("MONTHLY");
   const [loading, setLoading] = useState(false);
+  const isEdit = !!editData;
 
   const handleFormSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -20,11 +22,11 @@ export default function AddSubscriptionModal({ isOpen, onClose }: Props) {
 
     const formData = new FormData(e.currentTarget);
 
-    const result = await createSubscription(formData);
+    const result = editData ? await updateSubscription(editData.id, formData) : await createSubscription(formData);
     // console.log(formData);
     if (result.success) {
       onClose();
-      toast.success("Subscription added");
+      isEdit ? toast.success("Subscription edited") : toast.success("Subscription added");
     } else {
       toast.error(result.error || "Failed to add subscription");
     }
@@ -42,7 +44,7 @@ export default function AddSubscriptionModal({ isOpen, onClose }: Props) {
           <div className="flex items-center gap-2">
             <ShieldCheck className="text-blue-500" size={20} />
             <h2 className="text-xl font-semibold text-white">
-              New Subscription
+              {isEdit? "Edit Subscription" : "New Subscription"}
             </h2>
           </div>
           <button
@@ -63,6 +65,7 @@ export default function AddSubscriptionModal({ isOpen, onClose }: Props) {
               type="text"
               name="name"
               placeholder="e.g. Netflix, Adobe, AWS"
+              defaultValue={editData?.name}
               className="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-blue-500 transition"
             />
           </div>
@@ -80,6 +83,7 @@ export default function AddSubscriptionModal({ isOpen, onClose }: Props) {
                 <input
                   type="number"
                   name="amount"
+                  defaultValue={editData?.amount}
                   placeholder="0.00"
                   className="w-full bg-black border border-zinc-800 rounded-xl pl-7 pr-4 py-2 text-sm text-white focus:outline-none focus:border-zinc-600"
                 />
@@ -93,6 +97,7 @@ export default function AddSubscriptionModal({ isOpen, onClose }: Props) {
                 value={period}
                 name="frequency"
                 onChange={(e) => setPeriod(e.target.value as any)}
+                defaultValue={editData?.frequency}
                 className="w-full bg-black border border-zinc-800 rounded-xl px-4 py-2 text-sm text-white focus:outline-none focus:border-zinc-600 appearance-none cursor-pointer"
               >
                 <option value="MONTHLY">Monthly</option>
@@ -108,6 +113,7 @@ export default function AddSubscriptionModal({ isOpen, onClose }: Props) {
           <input
             name="category"
             placeholder="Category"
+            defaultValue={editData?.category}
             className="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 text-white focus:border-blue-500 outline-none"
           />
 
@@ -124,6 +130,7 @@ export default function AddSubscriptionModal({ isOpen, onClose }: Props) {
               <input
                 type="date"
                 name="startDate"
+                defaultValue={editData?.startDate}
                 className="w-full bg-black border border-zinc-800 rounded-xl pl-11 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-zinc-600"
               />
             </div>
@@ -154,7 +161,7 @@ export default function AddSubscriptionModal({ isOpen, onClose }: Props) {
             disabled={loading}
             className="w-full bg-white text-black font-bold py-3 rounded-xl transition hover:bg-zinc-200 mt-2"
           >
-            {loading? "Saving..." : "Add Subscription"}
+            {loading? "Saving..." : (isEdit ? "Update Subscription":"Add Subscription")}
           </button>
         </form>
       </div>

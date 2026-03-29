@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Calendar, CreditCard, ExternalLink, Trash2 } from "lucide-react";
+import { Plus, Calendar, CreditCard, ExternalLink, Trash2, Pencil } from "lucide-react";
 import AddSubscriptionModal from "@/components/modals/AddSubscriptionModal";
 import { deleteSubscription } from "./actions";
 import toast from "react-hot-toast";
@@ -14,6 +14,17 @@ export default function SubscriptionsClient({
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedSub, setSelectedSub] = useState<any>(null);
+
+  const handleEdit = (sub: any) => {
+    setSelectedSub(sub);
+    setIsModalOpen(true);
+  };
+
+  const handleClose = () => {
+    setIsModalOpen(false);
+    setSelectedSub(null);
+  };
 
   return (
     <div className="space-y-6">
@@ -40,7 +51,14 @@ export default function SubscriptionsClient({
 
               <div className="flex gap-2 items-center">
                 <button
-                  onClick={()=>{
+                  onClick={() => handleEdit(sub)}
+                  className="p-2 text-zinc-500 hover:text-blue-400 hover:bg-blue-400/10 rounded-lg transition"
+                >
+                  <Pencil size={18} />
+                </button>
+                
+                <button
+                  onClick={() => {
                     setSelectedId(sub.id);
                     setIsDeleteOpen(true);
                   }}
@@ -139,7 +157,8 @@ export default function SubscriptionsClient({
 
       <AddSubscriptionModal
         isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
+        onClose={handleClose}
+        editData={selectedSub}
       />
     </div>
   );
