@@ -36,3 +36,19 @@ export async function createSubscription(formData: FormData) {
     return { success: false, error: error.message };
   }
 }
+
+export async function deleteSubscription(id: string) {
+  try {
+    await prisma.subscription.delete({
+      where: { id },
+    });
+
+    revalidatePath("/subscriptions");
+    revalidatePath("/"); // Update dashboard stats
+    
+    return { success: true };
+  } catch (error: any) {
+    console.error("Delete Subscription Error:", error.message);
+    return { success: false, error: "Failed to delete subscription" };
+  }
+}
