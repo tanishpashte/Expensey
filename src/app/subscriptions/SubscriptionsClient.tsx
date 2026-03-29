@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Plus, Calendar, CreditCard, ExternalLink, Trash2 } from "lucide-react";
 import AddSubscriptionModal from "@/components/modals/AddSubscriptionModal";
 import { deleteSubscription } from "./actions";
+import toast from "react-hot-toast";
 
 export default function SubscriptionsClient({
   initialData,
@@ -11,6 +12,8 @@ export default function SubscriptionsClient({
   initialData: any[];
 }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
   return (
     <div className="space-y-6">
@@ -37,10 +40,9 @@ export default function SubscriptionsClient({
 
               <div className="flex gap-2 items-center">
                 <button
-                  onClick={async () => {
-                    if (confirm("Delete this subscription?")) {
-                      await deleteSubscription(sub.id);
-                    }
+                  onClick={()=>{
+                    setSelectedId(sub.id);
+                    setIsDeleteOpen(true);
                   }}
                   className="p-2 text-zinc-500 hover:text-red-500 hover:bg-red-500/10 rounded-lg transition"
                 >
@@ -99,6 +101,41 @@ export default function SubscriptionsClient({
           </div>
         )}
       </div>
+
+      {/* Delete confirmation  */}
+      {isDeleteOpen && (
+        <div className="fixed inset-0 flex items-center justify-center bg-black/50">
+          <div className="bg-zinc-900 p-6 rounded-lg">
+            <p>Are you sure you want to delete this?</p>
+
+            <div className="flex gap-3 mt-4">
+              <button
+                onClick={() => setIsDeleteOpen(false)}
+                className="px-3 py-1 bg-gray-700 rounded"
+              >
+                Cancel
+              </button>
+
+              <button
+                onClick={async () => {
+                  const result = await deleteSubscription(selectedId!);
+
+                  if (!result.success) {
+                    toast.error(result.error || "Something went wrong");
+                  } else {
+                    toast.success("Deleted");
+                  }
+
+                  setIsDeleteOpen(false);
+                }}
+                className="px-3 py-1 bg-red-500 text-white rounded"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <AddSubscriptionModal
         isOpen={isModalOpen}
