@@ -1,13 +1,13 @@
 import { prisma } from "@/lib/prisma";
 
-export async function getTransactions() {
+export async function getTransactions(userId: string) {
   try {
     const transactions = await prisma.transaction.findMany({
       where: {
-        userId: "user_123", 
+        userId,
       },
       orderBy: {
-        date: "desc", 
+        date: "desc",
       },
     });
 

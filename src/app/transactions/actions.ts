@@ -4,8 +4,12 @@ import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 // import { TransactionType } from "@prisma/client";
 import { TransactionType } from "@/generated/prisma";
+import { auth } from "@/auth";
 
 export async function createTransaction(formData: FormData) {
+  const session = await auth();
+  const userId = session?.user?.id;
+  if (!userId) throw new Error("Unauthorized");
   try {
     const amountRaw = formData.get("amount") as string;
     const typeRaw = formData.get("type") as string;
@@ -29,7 +33,7 @@ export async function createTransaction(formData: FormData) {
         date: dateRaw ? new Date(dateRaw) : new Date(),
         user: {
           connect: {
-            id: "user_123",
+            id: userId,
           },
         },
       },
@@ -69,7 +73,7 @@ export async function updateTransaction(id: string, formData: FormData) {
     const note = formData.get("description") as string;
     const category = formData.get("category") as string;
     const type = formData.get("type") as string;
-    const dateRaw = formData.get("date") as string; 
+    const dateRaw = formData.get("date") as string;
 
     await prisma.transaction.update({
       where: { id },
@@ -78,7 +82,7 @@ export async function updateTransaction(id: string, formData: FormData) {
         note: note,
         category: category || "General",
         type: type as any,
-        date: dateRaw ? new Date(dateRaw) : undefined, 
+        date: dateRaw ? new Date(dateRaw) : undefined,
       },
     });
 

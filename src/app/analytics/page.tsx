@@ -1,8 +1,14 @@
 import { getAnalyticsData } from "@/lib/analytics";
 import AnalyticsClient from "./AnalyticsClient";
+import { auth } from "@/auth";
+import { redirect } from "next/navigation";
 
 export default async function AnalyticsPage() {
-  const data = await getAnalyticsData();
+  const session = await auth();
+  if (!session || !session.user?.id) redirect("/auth");
+
+  const userId = session.user.id;
+  const data = await getAnalyticsData(userId);
 
   return (
     <div className="p-8 bg-black min-h-screen text-white space-y-8">

@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 
-export async function getAnalyticsData() {
-  const userId = "user_123";
+export async function getAnalyticsData(userId:string) {
+  // const userId = "user_123";
 
   const [transactions, subscriptions] = await Promise.all([
     prisma.transaction.findMany({

@@ -8,15 +8,16 @@ import { LogOut } from "lucide-react";
 
 export default async function DashboardPage() {
   const session = await auth();
-  if (!session) redirect("/auth");
-
-  const data = await getDashboardData();
+  if (!session || !session.user?.id) redirect("/auth");
+  
+  const userId = session.user.id;
+  const data = await getDashboardData(userId);
 
   return (
     <div className="p-8 space-y-8 bg-black min-h-screen text-white">
       <header>
         <h1 className="text-3xl font-bold">Financial Overview</h1>
-        <p className="text-zinc-500">Welcome back, Tanish.</p>
+        <p className="text-zinc-500">Welcome back, {session.user?.name}.</p>
         <div className="flex justify-between items-center mb-12">
           <form action={handleSignOut}>
             <button

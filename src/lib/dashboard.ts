@@ -1,13 +1,13 @@
 import { prisma } from "@/lib/prisma";
 
-export async function getDashboardData() {
+export async function getDashboardData(userId: string) {
   const [transactions, subscriptions, recentTransactions] = await Promise.all([
-    prisma.transaction.findMany({ where: { userId: "user_123" } }),
+    prisma.transaction.findMany({ where: { userId } }),
     prisma.subscription.findMany({
-      where: { userId: "user_123", status: "ACTIVE" },
+      where: { userId, status: "ACTIVE" },
     }),
     prisma.transaction.findMany({
-      where: { userId: "user_123" },
+      where: { userId },
       orderBy: { createdAt: "desc" },
       take: 5,
     }),

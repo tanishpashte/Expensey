@@ -1,8 +1,14 @@
 import { getTransactions } from "@/lib/transactions";
 import TransactionsClient from "./TransactionsClient";
+import { auth } from "@/auth";
+import { redirect } from "next/navigation";
 
 export default async function TransactionsPage() {
-  const result = await getTransactions();
+  const session = await auth();
+  if (!session || !session.user?.id) redirect("/auth");
+
+  const userId = session.user.id;
+  const result = await getTransactions(userId);
 
   if (!result.success) {
     return (

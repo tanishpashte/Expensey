@@ -1,11 +1,16 @@
-"use server"
+"use server";
 
+import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 
 export async function createSubscription(formData: FormData) {
+  const session = await auth();
+  const userId = session?.user?.id;
+  if (!userId) throw new Error("Unauthorized");
   try {
-    console.log("Attempting to save to DB...");
+
+    // console.log("Attempting to save to DB...");
     const name = formData.get("name") as string;
     const amount = formData.get("amount") as string;
     const category = formData.get("category") as string;
@@ -25,12 +30,12 @@ export async function createSubscription(formData: FormData) {
         status: "ACTIVE",
         startDate: startDate ? new Date(startDate) : new Date(),
         user: {
-          connect: { id: "user_123" },
+          connect: { id: userId },
         },
       },
     });
     revalidatePath("/subscriptions");
-    console.log("Subscription was added!")
+    console.log("Subscription was added!");
     return { success: true };
   } catch (error: any) {
     return { success: false, error: error.message };
@@ -45,7 +50,7 @@ export async function deleteSubscription(id: string) {
 
     revalidatePath("/subscriptions");
     revalidatePath("/"); // Update dashboard stats
-    
+
     return { success: true };
   } catch (error: any) {
     console.error("Delete Subscription Error:", error.message);
