@@ -20,5 +20,5 @@ export async function registerUser(formData: FormData) {
 }
 
 export async function handleSignOut() {
-  await signOut({ redirectTo: "/auth" });
+  await signOut({ redirectTo: "/" });
 }

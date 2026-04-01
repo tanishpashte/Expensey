@@ -4,10 +4,10 @@ import Link from "next/link";
 export default function Navbar() {
   return (
     <nav className="w-full py-6 px-8 flex justify-between items-center border-b border-zinc-900 bg-black/50 backdrop-blur-md sticky top-0 z-50">
-      <div className="flex gap-2 items-center text-xl font-bold tracking-tighter">
+      <Link href="/" className="flex gap-2 items-center text-xl font-bold tracking-tighter">
         <Wallet size={20} />
         EXPENSEY
-      </div>
+      </Link>
       
       <div className="flex items-center gap-6">
         <Link 
