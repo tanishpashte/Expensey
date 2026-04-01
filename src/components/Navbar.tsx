@@ -11,7 +11,7 @@ export default function Navbar() {
       
       <div className="flex items-center gap-6">
         <Link 
-          href="/auth" 
+          href="/features" 
           className="text-zinc-400 hover:text-white transition-colors text-sm font-medium"
         >
           Features

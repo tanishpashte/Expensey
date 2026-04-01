@@ -10,12 +10,13 @@ export default auth((req) => {
 
   const isAuthPage = nextUrl.pathname.startsWith("/auth");
   const isLandingPage = nextUrl.pathname === "/";
+  const isFeaturesPage = nextUrl.pathname.startsWith("/features");
 
   if (isLoggedIn && (isAuthPage || isLandingPage)) {
     return NextResponse.redirect(new URL("/dashboard", nextUrl));
   }
 
-  if (!isLoggedIn && !isAuthPage && !isLandingPage) {
+  if (!isLoggedIn && !isAuthPage && !isLandingPage && !isFeaturesPage) {
     return NextResponse.redirect(new URL("/auth", nextUrl));
   }
 
